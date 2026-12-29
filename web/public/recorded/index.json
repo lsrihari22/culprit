@@ -1,0 +1,92 @@
+[
+ {
+  "id": 1,
+  "title": "Train Ticket",
+  "source": "recording",
+  "started_at": 0,
+  "detected_at": 30,
+  "resolved_at": 600,
+  "suspect": "ts-order-service",
+  "confidence": "clear",
+  "answer": {
+   "service": "ts-order-service",
+   "fault": "a slow network",
+   "case": "re2tt_ts-order-service_delay_1"
+  }
+ },
+ {
+  "id": 2,
+  "title": "Train Ticket",
+  "source": "recording",
+  "started_at": 0,
+  "detected_at": 30,
+  "resolved_at": 600,
+  "suspect": "ts-auth-service",
+  "confidence": "clear",
+  "answer": {
+   "service": "ts-auth-service",
+   "fault": "a busy CPU",
+   "case": "re2tt_ts-auth-service_cpu_3"
+  }
+ },
+ {
+  "id": 3,
+  "title": "Train Ticket",
+  "source": "recording",
+  "started_at": 0,
+  "detected_at": 30,
+  "resolved_at": 600,
+  "suspect": "ts-contacts-service",
+  "confidence": "likely",
+  "answer": {
+   "service": "ts-auth-service",
+   "fault": "a bug in the code",
+   "case": "re3tt_ts-auth-service_f1_2"
+  }
+ },
+ {
+  "id": 4,
+  "title": "Sock Shop",
+  "source": "recording",
+  "started_at": 0,
+  "detected_at": 30,
+  "resolved_at": 600,
+  "suspect": "carts",
+  "confidence": "close",
+  "answer": {
+   "service": "carts",
+   "fault": "a bug in the code",
+   "case": "re3ss_carts_f1_1"
+  }
+ },
+ {
+  "id": 5,
+  "title": "Sock Shop",
+  "source": "recording",
+  "started_at": 0,
+  "detected_at": 30,
+  "resolved_at": 600,
+  "suspect": "orders",
+  "confidence": "clear",
+  "answer": {
+   "service": "orders",
+   "fault": "a memory leak",
+   "case": "re2ss_orders_mem_1"
+  }
+ },
+ {
+  "id": 6,
+  "title": "Online Boutique",
+  "source": "recording",
+  "started_at": 0,
+  "detected_at": 30,
+  "resolved_at": 600,
+  "suspect": "checkoutservice",
+  "confidence": "clear",
+  "answer": {
+   "service": "checkoutservice",
+   "fault": "lost network packets",
+   "case": "re2ob_checkoutservice_loss_1"
+  }
+ }
+]

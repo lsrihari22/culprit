@@ -1,0 +1,96 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        check:
+          - uv run ruff check && uv run ruff format --check && uv run mypy && uv run pytest
+          - uv run python -m bench.crash --messages 150000
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: culprit
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5548:5432"]
+        options: >-
+          --health-cmd "pg_isready -U culprit" --health-interval 2s --health-timeout 5s --health-retries 15
+      kafka:
+        image: apache/kafka:4.3.2
+        env:
+          KAFKA_NODE_ID: 1
+          KAFKA_PROCESS_ROLES: broker,controller
+          KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+          KAFKA_LISTENERS: PLAINTEXT://:9192,CONTROLLER://:9093
+          KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://127.0.0.1:9192
+          KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+          KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+          KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+          KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+        ports: ["9192:9192"]
+        options: >-
+          --health-cmd "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9192 --list"
+          --health-interval 5s --health-timeout 10s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked --all-groups --extra claude
+      - run: ${{ matrix.check }}
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run build && npm run build:demo
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+
+  # The images, the Collector and the demo shop together, as a new user would start them.
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build --detach
+      - name: A recorded outage gets the right suspect
+        run: |
+          until curl -sf localhost:4430/healthz; do sleep 2; done
+          docker compose run --rm api replay sock-shop-carts-bug --speed 200 --alert http://api:4430
+          for i in $(seq 30); do
+            curl -sf localhost:4430/api/incidents | tee incidents.json
+            jq -e '.[] | select(.title == "Requests are slow or failing" and .suspect == "carts")' incidents.json && exit 0
+            sleep 2
+          done
+          exit 1
+      - name: Telemetry of the shop arrives through the Collector
+        run: |
+          docker compose --profile shop up --build --detach
+          for i in $(seq 30); do
+            docker compose exec -T postgres psql -U culprit -tAc \
+              "SELECT count(*) FROM series WHERE owner = 'checkout>payment'" | grep -qx '[34]' && exit 0
+            sleep 2
+          done
+          exit 1
+      - if: failure()
+        run: docker compose --profile shop logs --tail 60

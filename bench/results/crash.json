@@ -1,0 +1,11 @@
+{
+ "consumer": "culprit",
+ "runs": 3,
+ "messages": 1800000,
+ "kills": 84,
+ "lost": 0,
+ "counted_twice": 0,
+ "extra_counts": 0,
+ "seconds": 279,
+ "longest_stall": 38.0
+}

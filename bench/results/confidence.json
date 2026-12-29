@@ -1,0 +1,30 @@
+{
+  "dev": {
+    "clear": {
+      "cases": 187,
+      "right": 0.984
+    },
+    "likely": {
+      "cases": 40,
+      "right": 0.85
+    },
+    "close": {
+      "cases": 18,
+      "right": 0.611
+    }
+  },
+  "held-out": {
+    "clear": {
+      "cases": 280,
+      "right": 0.964
+    },
+    "likely": {
+      "cases": 105,
+      "right": 0.743
+    },
+    "close": {
+      "cases": 105,
+      "right": 0.59
+    }
+  }
+}

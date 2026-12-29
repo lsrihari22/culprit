@@ -1,0 +1,27 @@
+{
+  "model": "qwen3:4b",
+  "incidents": 24,
+  "no_answer": 0,
+  "seconds_median": 16.4,
+  "statements": 36,
+  "kept": 30,
+  "dropped": {
+    "names": 3,
+    "says": 1,
+    "cites evidence that does not exist": 2
+  },
+  "damaged": {
+    "wrong evidence": {
+      "tried": 24,
+      "noticed": 24
+    },
+    "wrong number": {
+      "tried": 30,
+      "noticed": 30
+    },
+    "wrong service": {
+      "tried": 25,
+      "noticed": 23
+    }
+  }
+}

@@ -1,0 +1,16 @@
+.venv
+/data
+.pgdata
+.kafka
+.e2e
+.env
+node_modules
+web/dist
+web/dist-demo
+web/test-results
+*.log
+__pycache__
+.pytest_cache
+.mypy_cache
+.ruff_cache
+INTERVIEW-NOTES.md

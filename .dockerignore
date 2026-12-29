@@ -1,0 +1,15 @@
+*
+!bench/results
+!culprit
+!demo
+!examples
+!pyproject.toml
+!uv.lock
+!README.md
+!web/index.html
+!web/package.json
+!web/package-lock.json
+!web/src
+!web/tsconfig.json
+!web/vite.config.ts
+**/__pycache__

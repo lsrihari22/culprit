@@ -1,0 +1,61 @@
+[project]
+name = "culprit"
+version = "1.0.0"
+description = "Finds the service that caused an outage and shows the evidence"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+    "confluent-kafka>=2.6",
+    "fastapi>=0.115",
+    "numpy>=2.0",
+    "opentelemetry-proto>=1.28",
+    "pandas>=2.2",
+    "prometheus-client>=0.21",
+    "psycopg[binary,pool]>=3.2",
+    "uvicorn>=0.32",
+]
+
+[project.scripts]
+culprit = "culprit.cli:main"
+
+[project.optional-dependencies]
+claude = ["anthropic>=2.25"]
+
+[dependency-groups]
+bench = ["huggingface-hub>=0.26", "pyarrow>=18"]
+shop = [
+    "fastapi>=0.115",
+    "httpx>=0.27",
+    "opentelemetry-exporter-otlp-proto-http>=1.46",
+    "opentelemetry-instrumentation-fastapi>=0.67b0",
+    "opentelemetry-instrumentation-httpx>=0.67b0",
+    "opentelemetry-instrumentation-logging>=0.67b0",
+    "opentelemetry-instrumentation-system-metrics>=0.67b0",
+    "uvicorn>=0.32",
+]
+dev = ["httpx>=0.27", "mypy>=1.13", "pandas-stubs>=2.2", "pytest>=8.3", "ruff>=0.8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["culprit"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.mypy]
+packages = ["culprit"]
+
+[[tool.mypy.overrides]]
+module = ["google.protobuf.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

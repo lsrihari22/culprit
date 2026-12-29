@@ -1,0 +1,10 @@
+{
+ "consumer": "kafka defaults",
+ "messages": 600000,
+ "kills": 25,
+ "lost": 0,
+ "counted_twice": 218500,
+ "extra_counts": 403000,
+ "seconds": 86,
+ "longest_stall": 11.0
+}

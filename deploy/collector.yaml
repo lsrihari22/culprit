@@ -1,0 +1,49 @@
+# OpenTelemetry Collector: turns traces into the few numbers that Culprit needs, and writes them to Kafka.
+# Needs the "contrib" distribution, for the two connectors and the Kafka exporter.
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+connectors:
+  # Matches both sides of every call, which gives calls, failures and times for each connection.
+  service_graph:
+    store:
+      ttl: 10s
+    metrics_flush_interval: 5s
+  # Requests, failures and response time of each service.
+  span_metrics:
+    metrics_flush_interval: 5s
+    aggregation_temporality: AGGREGATION_TEMPORALITY_DELTA
+    exclude_dimensions: [span.name]
+
+processors:
+  # Culprit adds values up, so counters have to arrive as "how many since last time".
+  cumulative_to_delta:
+
+exporters:
+  kafka:
+    brokers: ["${env:KAFKA_BOOTSTRAP}"]
+    metrics:
+      topic: ${env:KAFKA_METRICS_TOPIC:-otlp_metrics}
+      encoding: otlp_proto
+    logs:
+      topic: ${env:KAFKA_LOGS_TOPIC:-otlp_logs}
+      encoding: otlp_proto
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      exporters: [service_graph, span_metrics]
+    metrics:
+      receivers: [otlp, service_graph, span_metrics]
+      processors: [cumulative_to_delta]
+      exporters: [kafka]
+    logs:
+      receivers: [otlp]
+      exporters: [kafka]
