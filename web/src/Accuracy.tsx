@@ -24,6 +24,10 @@ const AGES: [keyof typeof realism, string][] = [
 
 export function Accuracy() {
   const { all, datasets } = summary;
+  const metricsOnly = [datasets["RE1-SS"], datasets["RE1-TT"]];
+  const metricsOnlyCases = metricsOnly.reduce((sum, set) => sum + set.cases, 0);
+  const onMetricsOnly = (method: "culprit" | "baro") =>
+    metricsOnly.reduce((sum, set) => sum + set[method].ac1 * set.cases, 0) / metricsOnlyCases;
   return (
     <article className="accuracy">
       <h2 className="verdict">
@@ -32,8 +36,9 @@ export function Accuracy() {
       <p className="lead">
         The outages come from <a href="https://github.com/phamquiluan/RCAEval">RCAEval</a>, a public benchmark in which
         faults were injected into two demo shops and the telemetry was recorded. The ranking was designed on a third
-        system, and then run on these two without any changes. BARO, a published method, was right in{" "}
-        {share(all.baro.ac1)}. The true cause was among Culprit’s first three suspects in {share(all.culprit.ac3)}.
+        system, and then run on these two without any changes. BARO, a published method that reads only
+        metrics, was right in {share(all.baro.ac1)}. The true cause was among Culprit’s first three suspects in{" "}
+        {share(all.culprit.ac3)}.
       </p>
 
       <section>
@@ -62,6 +67,12 @@ export function Accuracy() {
             ))}
           </tbody>
         </table>
+        <p>
+          <b>Is that a fair comparison?</b> Only partly. BARO reads nothing but metrics, while Culprit also reads logs and
+          traces where they were recorded. On the {metricsOnlyCases} outages where metrics are all there is, Culprit is right
+          in {share(onMetricsOnly("culprit"))} and BARO in {share(onMetricsOnly("baro"))}. The benchmark also has a version of
+          BARO that reads logs and traces, which has not been tested here.
+        </p>
         <p>
           <b>Where it loses.</b> For bugs in Train Ticket’s code, BARO is clearly better. Most of Culprit’s misses there
           are outages of the login service. The services that depend on it report errors loudly, while the login service

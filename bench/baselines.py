@@ -1,4 +1,7 @@
-"""BARO (Pham et al., FSE 2024), the reference method, written from its published description and code (MIT)."""
+"""BARO (Pham et al., FSE 2024), the reference method, written after reading its paper and published code (MIT).
+
+It reads only metrics. See docs/DESIGN.md for what that means for the comparison.
+"""
 
 from __future__ import annotations
 

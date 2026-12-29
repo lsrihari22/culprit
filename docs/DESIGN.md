@@ -50,12 +50,27 @@ known service. The 245 outages of Online Boutique were used to design the rankin
 were left alone until the ranking was finished, and then run without further changes. The results are stored with a hash of
 `rank.py`, and a test fails if the code no longer matches them.
 
-[BARO](https://github.com/phamquiluan/baro) is the comparison. The version here was written from the paper, not taken from
-its authors. To check it, I compared it with published results: it gives the same numbers, to two decimals, on the three
-datasets I compared (RE1 Online Boutique, RE2 Sock Shop, RE2 Train Ticket). On RE2 Online Boutique it scores 0.14, because
-one signal that never changes before the fault always wins there.
+[BARO](https://github.com/phamquiluan/baro) is the comparison. It reads only metrics. Culprit also reads logs and traces
+where the benchmark has them, so the overall result, 84% against 54%, is partly a result of having more data:
 
-A newer method, TORAI (FSE 2026), reports first-place accuracy of 0.83, 0.84 and 0.77 on the three RE2 datasets. Culprit
+| Held-out outages | Culprit | BARO |
+|---|---|---|
+| RE1: only metrics exist, so both read the same data (250) | 84% | 70% |
+| RE2 and RE3: Culprit also reads logs, and traces for Train Ticket (240) | 84% | 37% |
+| All (490) | 84% | 54% |
+
+RCAEval also has a version of BARO that reads logs and traces. I have not run it. In the
+[TORAI paper](https://doi.org/10.1145/3808137) the extra data hardly changes BARO's first-place accuracy on RE2: it stays
+at 0.07 on Sock Shop and goes from 0.67 to 0.69 on Train Ticket.
+
+The version of BARO in this repository is my own code, written after reading the paper and the authors' published code (MIT).
+I compared its scores with published ones on four datasets. Three agree to two decimals: RE1 Online Boutique, RE2 Sock Shop and
+RE2 Train Ticket. RE2 Online Boutique does not: mine gets 0.14, because one signal that never changes before the fault always
+wins there, and the TORAI paper prints 0.67. That paper prints the same row of BARO results for Online Boutique as for Train
+Ticket, so I suspect a copying mistake, but I have not confirmed it. Culprit was designed on Online Boutique, so none of the
+held-out results depend on this.
+
+TORAI (FSE 2026) is a newer method. It reports first-place accuracy of 0.83, 0.84 and 0.77 on the three RE2 datasets. Culprit
 gets 0.96, 0.88 and 0.92. I did not run TORAI, and its test setup may differ, so this is not a direct comparison. The first
 of the three numbers is also from the system that Culprit was designed on.
 

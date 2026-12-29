@@ -14,14 +14,18 @@ Python · Kafka · PostgreSQL · OpenTelemetry · FastAPI · React and TypeScrip
 
 | Test | Result |
 |---|---|
-| **Accuracy** on 490 recorded outages that were not used to design it ([RCAEval](https://github.com/phamquiluan/RCAEval)) | First suspect right in **84%**, compared with 54% for [BARO](https://github.com/phamquiluan/baro), a published method |
+| **Accuracy** on 490 recorded outages that were not used to design it ([RCAEval](https://github.com/phamquiluan/RCAEval)) | First suspect right in **84%**, compared with 54% for [BARO](https://github.com/phamquiluan/baro), a published method that reads only metrics |
+| The 250 of those outages where metrics are all there is, so both methods read the same data | **84%**, compared with 70% for BARO |
 | True cause among the first three suspects | **97%** |
 | First suspect right when the outage has only lasted 1, 2 or 5 minutes | 74%, 78%, 84% |
 | **Crash test:** consumers killed at random while storing telemetry | 1.8 million messages, 84 kills: **0 lost, 0 counted twice** |
 | The same test with Kafka's default settings | 600,000 messages, 25 kills: 218,500 counted more than once |
 | **Throughput** | 42,000 to 59,000 measurements per second with three consumers, 18,000 to 35,000 with one |
 
-It is not better everywhere: on bugs in the code of one of the systems, BARO wins 23 to 14 out of 30. The
+In the other 240 outages Culprit also reads logs, and traces where they were recorded, so part of its lead there comes from having
+more data. The benchmark has a version of BARO that reads all three, which I have not tested.
+
+Culprit is not better everywhere: on bugs in the code of one of the systems, BARO wins 23 to 14 out of 30. The
 [design document](docs/DESIGN.md#known-weakness) explains why, and how the tests were done. Speed was measured on a laptop
 (Core i5-10300H, 16 GB, Windows 11) with everything running on it.
 
